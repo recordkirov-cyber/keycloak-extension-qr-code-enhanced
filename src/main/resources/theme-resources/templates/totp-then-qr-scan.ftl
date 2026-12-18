@@ -22,7 +22,7 @@
 
         <div id="com-codgin-qr-auth-js-target"
         style='padding-top: 15px; padding-bottom: 15px; width: 45%; <#if alignment == "Center">margin-left: auto; margin-right: auto;<#elseif alignment == "Right">margin-left: auto; </#if>'
-        onClick="document.forms['com-codgin-qrcode-${QRauthExecId}'].submit();">
+        onClick="this.style.pointerEvents='none'; this.style.opacity='0.5'; onClick="document.forms['com-codgin-qrcode-${QRauthExecId}'].submit();">
             <span style="display: none;">${QRauthToken}</span>
             <img id="com-codgin-qr-auth-qr-code" src="data:image/png;base64,${QRauthImage}" alt="Figure: Barcode">
         </div>

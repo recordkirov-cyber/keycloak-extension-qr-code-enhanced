@@ -32,6 +32,7 @@ import com.codgin.keycloak.qrauth.QrUtils;
 import lombok.extern.jbosslog.JBossLog;
 import org.jboss.logging.Logger;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -443,18 +444,20 @@ public class TotpThenQrAuthenticator implements Authenticator {
 
         try {
             java.lang.reflect.Method method = protector.getClass().getMethod(methodName,
-                    RealmModel.class, UserModel.class, ClientConnection.class, UriInfo.class, String.class);
-            method.invoke(protector, realm, user, connection, uriInfo, "otp");
+                    RealmModel.class, UserModel.class, ClientConnection.class, UriInfo.class);
+            method.invoke(protector, realm, user, connection, uriInfo);
+            logger.debugf("Successfully invoked brute-force method %s 4 arg for user %s", methodName, user.getUsername());
         } catch (NoSuchMethodException e) {
             try {
-                java.lang.reflect.Method fallback = protector.getClass().getMethod(methodName,
-                        RealmModel.class, UserModel.class, ClientConnection.class, UriInfo.class);
-                fallback.invoke(protector, realm, user, connection, uriInfo);
-            } catch (Exception ex) {
-                logger.errorf(ex, "Failed to invoke fallback brute-force method %s", methodName);
+                java.lang.reflect.Method method = protector.getClass().getMethod(methodName,
+                        RealmModel.class, UserModel.class, ClientConnection.class, UriInfo.class, String.class);
+                method.invoke(protector, realm, user, connection, uriInfo, "otp");
+                logger.debugf("Successfully invoked brute-force method %s 5 arg for user %s", methodName, user.getUsername());
+            } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException ex) {
+                logger.warnf(ex, "Failed to invoke fallback brute-force method %s", methodName, protector.getClass().getName());
             }
-        } catch (Exception e) {
-            logger.errorf(e, "Failed to invoke brute-force method %s", methodName);
+        } catch (IllegalAccessException | InvocationTargetException ex) {
+            logger.warnf(ex, "Failed to invoke brute-force method %s", methodName, protector.getClass().getName());
         }
     }
 
